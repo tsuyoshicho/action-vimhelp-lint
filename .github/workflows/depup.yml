@@ -19,7 +19,7 @@ jobs:
           submodules: true
 
       - name: Update version and create PR (reviewdog)
-        uses: reviewdog/action-depup/with-pr@a03fa2103b273193becba8cca43a992b9173f5dc # v1.6.7
+        uses: reviewdog/action-depup/with-pr@9047d4b74b513dab320a8622f22fe2240f82c0b1 # v1.6.9
         with:
           file: Dockerfile
           version_name: REVIEWDOG_VERSION
