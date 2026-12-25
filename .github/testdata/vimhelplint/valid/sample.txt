@@ -1,0 +1,11 @@
+*sample.txt* A small valid help file for the action test.
+
+==============================================================================
+CONTENTS                                                *sample-contents*
+
+INTRODUCTION                                            *sample-introduction*
+
+This fixture has a valid link to |sample-introduction|.
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:noet:fen:

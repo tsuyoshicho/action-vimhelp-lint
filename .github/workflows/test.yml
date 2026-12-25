@@ -5,18 +5,56 @@ on:
       - master
   pull_request:
 permissions:
-  contents: write
+  contents: read
+  checks: write
 
 jobs:
   test:
-    name: helplint test
+    name: helplint action
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: true
-      - name: helplint-check
+
+      - name: Check valid help file and reviewdog reporting
+        id: valid
         uses: ./
         with:
-          reporter: github-check
+          basedir: .github/testdata/vimhelplint/valid
+          reporter: ${{ github.event_name == 'pull_request' && 'local' || 'github-check' }}
+          fail_on_error: true
+
+      - name: Assert clean fixture has no diagnostics
+        env:
+          DIAGNOSTICS: ${{ steps.valid.outputs.lint_diagnostics }}
+        run: test "$DIAGNOSTICS" = 0
+
+      - name: Check invalid help file and reviewdog failure handling
+        id: invalid
+        uses: ./
+        continue-on-error: true
+        with:
+          basedir: .github/testdata/vimhelplint/invalid
+          reporter: local
+          fail_on_error: true
+
+      - name: Assert invalid fixture is reported and fails as requested
+        env:
+          ACTION_OUTCOME: ${{ steps.invalid.outcome }}
+          DIAGNOSTICS: ${{ steps.invalid.outputs.lint_diagnostics }}
+        run: |
+          test "$ACTION_OUTCOME" = failure
+          test "$DIAGNOSTICS" -ge 1
+
+      - name: Check missing basedir failure handling
+        id: missing
+        uses: ./
+        continue-on-error: true
+        with:
+          basedir: .github/testdata/does-not-exist
+          reporter: local
+
+      - name: Assert missing basedir fails the action
+        env:
+          ACTION_OUTCOME: ${{ steps.missing.outcome }}
+        run: test "$ACTION_OUTCOME" = failure

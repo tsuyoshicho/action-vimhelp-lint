@@ -41,6 +41,9 @@ inputs:
     description: 'Tool name to use for reviewdog reporter'
     required: true
     default: 'vimhelplint'
+outputs:
+  lint_diagnostics:
+    description: 'Number of vim-vimhelplint diagnostics found'
 runs:
   using: 'docker'
   image: 'Dockerfile'
