@@ -3,25 +3,27 @@ set -e
 
 if [ -n "${GITHUB_WORKSPACE}" ] ; then
   cd "${GITHUB_WORKSPACE}" || exit 1
-  git config --global --add safe.directory "${GITHUB_WORKSPACE}" || exit 1
 fi
 
 export REVIEWDOG_GITHUB_API_TOKEN="${INPUT_GITHUB_TOKEN}"
 
 # setup vim-vimhelplint
-export VIMHELPLINT_PATH="${GITHUB_WORKSPACE}/vim-vimhelplint"
-rm -rf "${VIMHELPLINT_PATH}"
+VIMHELPLINT_PATH="$(mktemp -d)"
+RESULT_LOG="$(mktemp)"
+trap 'rm -rf "${VIMHELPLINT_PATH}" "${RESULT_LOG}"' EXIT HUP INT TERM
 git clone --depth 1 https://github.com/machakann/vim-vimhelplint "${VIMHELPLINT_PATH}"
 
-export RESULT_LOG=result.txt
-touch "${RESULT_LOG}"
 find "${INPUT_BASEDIR}" \( -name "*.txt" -or -name "*.??x" \) -type f -print0 \
-  | xargs -0 -I {} vim --clean -esN \
+  | xargs -0 -I {} vim -Nu NONE -N -i NONE -n -es \
     --cmd "set rtp+=${VIMHELPLINT_PATH}" \
-      -c "filetype plugin on"            \
-      -c "e {}"                          \
-      -c "verb VimhelpLintEcho"          \
-      -c q >> "${RESULT_LOG}"
+      -c "filetype plugin on" \
+      -c "edit {}" \
+      -c "setlocal filetype=help" \
+      -c "runtime ftplugin/help_lint.vim" \
+      -c "redir! >> ${RESULT_LOG}" \
+      -c "VimhelpLintEcho" \
+      -c "redir END" \
+      -c "qa!"
 
 # display result
 echo lint result
