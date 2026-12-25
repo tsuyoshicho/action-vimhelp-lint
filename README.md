@@ -51,6 +51,13 @@ Optional. Additional reviewdog flags
 help file base directory (i.e. `doc`)
 Default: `doc`.
 
+## Outputs
+
+### `lint_diagnostics`
+
+Number of vim-vimhelplint diagnostics found. This is `0` when no help files are
+found under `basedir`.
+
 ## Example usage
 
 Set workflow into vim plugin.
