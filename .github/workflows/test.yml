@@ -30,13 +30,13 @@ jobs:
           DIAGNOSTICS: ${{ steps.valid.outputs.lint_diagnostics }}
         run: test "$DIAGNOSTICS" = 0
 
-      - name: Check invalid help file and reviewdog failure handling
+      - name: Check expected lint finding without publishing a check annotation
         id: invalid
         uses: ./
         continue-on-error: true
         with:
           basedir: .github/testdata/vimhelplint/invalid
-          reporter: ${{ github.event_name == 'pull_request' && 'local' || 'github-check' }}
+          reporter: local
           filter_mode: nofilter
           fail_on_error: true
 
