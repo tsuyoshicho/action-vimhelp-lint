@@ -22,6 +22,7 @@ jobs:
         with:
           basedir: .github/testdata/vimhelplint/valid
           reporter: ${{ github.event_name == 'pull_request' && 'local' || 'github-check' }}
+          filter_mode: ${{ github.event_name == 'pull_request' && 'nofilter' || 'added' }}
           fail_on_error: true
 
       - name: Assert clean fixture has no diagnostics
@@ -36,6 +37,7 @@ jobs:
         with:
           basedir: .github/testdata/vimhelplint/invalid
           reporter: local
+          filter_mode: nofilter
           fail_on_error: true
 
       - name: Assert invalid fixture is reported and fails as requested
@@ -53,6 +55,7 @@ jobs:
         with:
           basedir: .github/testdata/does-not-exist
           reporter: local
+          filter_mode: nofilter
 
       - name: Assert missing basedir fails the action
         env:
