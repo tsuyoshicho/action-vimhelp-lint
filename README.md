@@ -7,8 +7,6 @@
 
 Vim help lint using [machakann/vim-vimhelplint](https://github.com/machakann/vim-vimhelplint).
 
-__WIP Project__
-
 ## action-vimhelp-lint
 
 Check Vim help (/doc)
@@ -17,39 +15,40 @@ Check Vim help (/doc)
 
 ### `github_token`
 
-**Required**. Default is `${{ github.token }}`.
+Defaults to `${{ github.token }}`. Set this token when reviewdog needs to post a report to GitHub.
 
 ### `level`
 
-Optional. Report level for reviewdog [info,warning,error].
-It's same as `-level` flag of reviewdog.
+Choose a report level: `info`, `warning`, or `error`. This value sets reviewdog's `-level` flag.
 
 ### `reporter`
 
-Reporter of reviewdog command [github-pr-check,github-check,github-pr-review].
-Default is github-pr-review.
-It's same as `-reporter` flag of reviewdog.
+Choose a reviewdog reporter: `local`, `github-pr-check`, `github-check`, or `github-pr-review`.
+The default is `github-pr-review`, which requires a pull request.
 
-github-pr-review can use Markdown and add a link to rule page in reviewdog reports.
+The `github-pr-review` reporter supports Markdown and links to rule pages in its reports.
+Forked pull request workflows usually receive a read-only token. Use `local` when the workflow cannot post a GitHub report.
 
 ### `filter_mode`
 
-Optional. Filtering mode for the reviewdog command [added,diff_context,file,nofilter].
-Default is added.
+Choose a reviewdog filtering mode: `added`, `diff_context`, `file`, or `nofilter`.
+The default is `added`.
 
 ### `fail_on_error`
 
-Optional.  Exit code for reviewdog when errors are found [true,false]
-Default is `false`.
+Set to `true` to make the action fail when reviewdog finds an error. The default is `false`.
 
 ### `reviewdog_flags`
 
-Optional. Additional reviewdog flags
+Pass additional flags to reviewdog.
 
 ### `basedir`
 
-help file base directory (i.e. `doc`)
-Default: `doc`.
+Directory that contains help files. The default is `doc`.
+
+### `vimhelplint_ref`
+
+Commit, tag, or branch of `vim-vimhelplint` to use. The default pins the action to a tested commit.
 
 ## Outputs
 
@@ -60,24 +59,28 @@ found under `basedir`.
 
 ## Example usage
 
-Set workflow into vim plugin.
+Add this workflow to your Vim plugin repository.
 
 ### workflow file
 
 ```yml
 name: "vim help lint"
-on: push
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
 jobs:
   vimhelplint:
     name: runner / vimhelplint
     runs-on: ubuntu-latest
     steps:
       - name: checkout
-        uses: actions/checkout@v1
+        uses: actions/checkout@v7
       - name: lint help
         uses: tsuyoshicho/action-vimhelp-lint@v1
         with:
-          reporter: github-pr-review
+          reporter: ${{ github.event.pull_request.head.repo.fork && 'local' || 'github-pr-review' }}
+          filter_mode: ${{ github.event.pull_request.head.repo.fork && 'nofilter' || 'added' }}
           basedir: "doc"
 ```
 

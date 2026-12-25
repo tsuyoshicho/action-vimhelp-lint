@@ -1,46 +1,50 @@
 name: 'Run vim-vimhelplint with reviewdog'
-description: '🐶Run vimhelplint with reviewdog on pull requests to improve help writing experience.'
+description: 'Run vim-vimhelplint with reviewdog on Vim help files.'
 author: 'Tsuyoshi CHO <Tsuyoshi.CHO+develop@Gmail.com>'
 inputs:
   github_token:
-    description: 'GITHUB_TOKEN.'
-    required: true
+    description: 'Token used by reviewdog. Defaults to github.token.'
+    required: false
     default: ${{ github.token }}
   level:
     description: 'Report level for reviewdog [info,warning,error]'
-    required: true
+    required: false
     default: 'error'
   reporter:
     description: |
-      Reporter of reviewdog command [github-check,github-pr-review].
+      Reporter of reviewdog command [local,github-pr-check,github-check,github-pr-review].
       Default is github-pr-review.
       github-pr-review can use Markdown and add a link to rule page in reviewdog reports.
-    required: true
+    required: false
     default: 'github-pr-review'
   filter_mode:
     description: |
       Filtering mode for the reviewdog command [added,diff_context,file,nofilter].
       Default is added.
-    required: true
+    required: false
     default: 'added'
   fail_on_error:
     description: |
       Exit code for reviewdog when errors are found [true,false]
       Default is `false`.
-    required: true
+    required: false
     default: 'false'
   reviewdog_flags:
     description: 'Additional reviewdog flags'
-    required: true
+    required: false
     default: ''
   basedir:
     description: "document basedir. Default: 'doc'"
-    required: true
+    required: false
     default: 'doc'
   tool_name:
     description: 'Tool name to use for reviewdog reporter'
-    required: true
+    required: false
     default: 'vimhelplint'
+  vimhelplint_ref:
+    description: 'Commit, tag, or branch of vim-vimhelplint to use.'
+    required: false
+    default: 'db8ac6f35c5b2495608f6dc75274fcefdcb0b142'
 outputs:
   lint_diagnostics:
     description: 'Number of vim-vimhelplint diagnostics found'

@@ -11,7 +11,8 @@ export REVIEWDOG_GITHUB_API_TOKEN="${INPUT_GITHUB_TOKEN}"
 VIMHELPLINT_PATH="$(mktemp -d)"
 RESULT_LOG="$(mktemp)"
 FILES_LOG="$(mktemp)"
-trap 'rm -rf "${VIMHELPLINT_PATH}" "${RESULT_LOG}" "${FILES_LOG}"' EXIT
+SEEN_DIR="$(mktemp -d)"
+trap 'rm -rf "${VIMHELPLINT_PATH}" "${RESULT_LOG}" "${FILES_LOG}" "${SEEN_DIR}"' EXIT
 trap 'exit 1' HUP INT TERM
 
 if [ ! -d "${INPUT_BASEDIR}" ]; then
@@ -28,18 +29,33 @@ if [ ! -s "${FILES_LOG}" ]; then
   exit 0
 fi
 
-git clone --depth 1 https://github.com/machakann/vim-vimhelplint "${VIMHELPLINT_PATH}"
+git -C "${VIMHELPLINT_PATH}" init -q
+git -C "${VIMHELPLINT_PATH}" remote add origin https://github.com/machakann/vim-vimhelplint
+git -C "${VIMHELPLINT_PATH}" fetch --depth 1 origin "${INPUT_VIMHELPLINT_REF}"
+git -C "${VIMHELPLINT_PATH}" checkout --quiet --detach FETCH_HEAD
 
-if xargs -0 -I {} vim -Nu NONE -N -i NONE -n -es \
-    --cmd "set rtp+=${VIMHELPLINT_PATH}" \
+export VIMHELPLINT_PATH RESULT_LOG SEEN_DIR
+if xargs -0 -I {} sh -c '
+  set -e
+  file=$1
+  directory=${file%/*}
+  basename=${file##*/}
+  extension=${basename##*.}
+  key=$(printf "%s\0%s" "$directory" "$extension" | sha256sum | cut -d " " -f 1)
+
+  if mkdir "${SEEN_DIR}/${key}" 2>/dev/null; then
+    vim -Nu NONE -N -i NONE -n -es \
+      --cmd "set rtp+=${VIMHELPLINT_PATH}" \
       -c "filetype plugin on" \
-      -c "edit {}" \
       -c "setlocal filetype=help" \
       -c "runtime ftplugin/help_lint.vim" \
       -c "redir! >> ${RESULT_LOG}" \
       -c "VimhelpLintEcho" \
       -c "redir END" \
-      -c "qa!" < "${FILES_LOG}"; then
+      -c "qa!" \
+      -- "$file"
+  fi
+' _ {} < "${FILES_LOG}"; then
   :
 else
   echo "vimhelplint: Vim failed while checking help files" >&2
@@ -57,6 +73,7 @@ if [ -n "${GITHUB_OUTPUT}" ]; then
 fi
 
 # shellcheck disable=SC2086
+set -f
 reviewdog < "${RESULT_LOG}"                         \
       -efm="%f:%l:%c:%trror:%n:%m"                    \
       -efm="%f:%l:%c:%tarning:%n:%m"                  \
