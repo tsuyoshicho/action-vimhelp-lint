@@ -1,4 +1,4 @@
-FROM thinca/vim:latest@sha256:0af92232f560a4750cd96e0ad9be8cb67e63823fd8e921ae57201179ac29e297
+FROM thinca/vim:latest@sha256:4aa863fa679e85392884184abeeb1c403a366f34d6db1a5543a265df0104ca29
 
 # reviewdog
 ENV REVIEWDOG_VERSION=v0.21.3
